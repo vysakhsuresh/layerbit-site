@@ -5612,6 +5612,27 @@ def _(t):
     expect(any(n.startswith("word/media/") for n in z.namelist()) and "<w:drawing>" in z.read("word/document.xml").decode(), "DOCX should embed the image")
 
 
+# Writes files into an OPFS folder the way another tab would. While the page itself
+# is saving, Chrome holds the file's lock (NoModificationAllowedError) or the
+# folder entry is mid-swap (NotFoundError), so retry for up to 3 s instead of
+# racing the page's own save.
+OPFS_WRITE = """(async (dirName, names, data) => {
+  const root = await navigator.storage.getDirectory();
+  for (const n of names) {
+    for (let i = 0; ; i++) {
+      try {
+        const dir = await root.getDirectoryHandle(dirName);
+        const w = await (await dir.getFileHandle(n, { create: true })).createWritable();
+        await w.write(data); await w.close(); break;
+      } catch (e) {
+        if (i >= 30 || !['NoModificationAllowedError', 'NotFoundError', 'InvalidStateError'].includes(e.name)) throw e;
+        await new Promise(r => setTimeout(r, 100));
+      }
+    }
+  }
+})"""
+
+
 @case("markdown-preview", "typical", "2.11: several documents; autosave to the browser's private files only when switched on")
 def _(t):
     t.call("localStorage.removeItem('layerbit-md-autosave')")
@@ -5631,17 +5652,18 @@ def _(t):
     saved = "navigator.storage.getDirectory().then(async d => { try { const x = await d.getDirectoryHandle('layerbit-markdown'); return JSON.parse(await (await (await x.getFileHandle('index.json')).getFile()).text()).docs.length === 2; } catch (e) { return false; } })"
     t.wait_for(saved, 5000)
     # a save removes only its own stale files: never another tab's write in progress or a file it did not make
-    t.call("navigator.storage.getDirectory().then(async d => { const x = await d.getDirectoryHandle('layerbit-markdown'); for (const n of ['index.json.crswap', 'notes.txt']) { const w = await (await x.getFileHandle(n, { create: true })).createWritable(); await w.write('x'); await w.close(); } })")
+    # (stand-in names: 'index.json.crswap' itself is Chrome's own lock while the app saves the index)
+    t.call(OPFS_WRITE + "('layerbit-markdown', ['doc-othertab.md.crswap', 'notes.txt'], 'x')")
     t.set("mdInput", t.val("mdInput") + "\n\nmore"); t.wait(1500)
     t.wait_for(saved, 5000)
-    eq(t.call("navigator.storage.getDirectory().then(async d => { const x = await d.getDirectoryHandle('layerbit-markdown'); const out = []; for (const n of ['index.json.crswap', 'notes.txt']) { try { await x.getFileHandle(n); out.push(n); } catch (e) {} } return out.join(','); })"), "index.json.crswap,notes.txt", "a save left other files alone")
+    eq(t.call("navigator.storage.getDirectory().then(async d => { const x = await d.getDirectoryHandle('layerbit-markdown'); const out = []; for (const n of ['doc-othertab.md.crswap', 'notes.txt']) { try { await x.getFileHandle(n); out.push(n); } catch (e) {} } return out.join(','); })"), "doc-othertab.md.crswap,notes.txt", "a save left other files alone")
     t.page.reload(); t.wait(300)
     t.wait_for("document.querySelectorAll('#docSelect option').length === 2", 5000)
     texts = t.call("[...document.getElementById('docSelect').options].map(o => o.textContent).join('|')")
     expect("First doc" in texts and "Second doc" in texts, texts)
     # a tab closed during the first save leaves an empty index: the documents are recovered, not overwritten
     t.wait_for(saved, 5000)
-    t.call("navigator.storage.getDirectory().then(async d => { const x = await d.getDirectoryHandle('layerbit-markdown'); const w = await (await x.getFileHandle('index.json')).createWritable(); await w.write(''); await w.close(); })")
+    t.call(OPFS_WRITE + "('layerbit-markdown', ['index.json'], '')")
     t.page.reload(); t.wait(300)
     t.wait_for("document.querySelectorAll('#docSelect option').length === 2", 5000)
     texts = t.call("[...document.getElementById('docSelect').options].map(o => o.textContent).join('|')")
