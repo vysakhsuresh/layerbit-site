@@ -42,8 +42,11 @@ jobs:
           python-version: "3.x"
 
       - name: Install Playwright + Chromium
+        # Pinned so the performance budgets run on a known browser build.
+        # Playwright 1.66.1 ships a pre-release Chromium (161.0.8219.4) that
+        # runs the 20,000-50,000 line cases about 15x slower with no site change.
         run: |
-          pip install playwright
+          pip install playwright==1.65.2
           python -m playwright install --with-deps chromium
 
       - name: Drive every tool in headless Chromium (minimal -> maximal inputs)
