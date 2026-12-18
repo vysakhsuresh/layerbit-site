@@ -1287,6 +1287,7 @@
         <a href="../work.html">Apps &amp; websites</a>
         <a href="../blog.html">Developer Blog</a>
         <a href="../compare.html">How we compare</a>
+        <a href="../changelog.html">What&#39;s new</a>
         <a href="../contact.html">Contact</a>
         <a href="../privacy.html">Privacy Policy</a>
         <a href="../terms.html">Terms of Service</a>
@@ -1457,6 +1458,7 @@
     function remember(label) { if (explicitRun && $('saveHistory').checked) Layerbit.history.push('text-diff-checker', getState(), label, { explicit: true }); }
     function compare() { explicitRun = true; try { run(); } finally { setTimeout(() => { explicitRun = false; }, 0); } }
     function run(quiet) {
+      clearTimeout(liveTimer);  // an explicit run replaces a pending live one
       clearError();
       try {
         if (mode === 'text') runText(sideText('text1'), sideText('text2'), names.a, names.b, null, fileInfo('text1'), fileInfo('text2'));
