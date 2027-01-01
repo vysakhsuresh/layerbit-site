@@ -50,6 +50,8 @@ function applyConsent(choice) {
   try { if (typeof window.gtag === 'function') window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v }); } catch (e) {}
 }
 function initCookieConsent(force) {
+  // A page built without the Google tag sets no optional cookies, so there is nothing to ask.
+  if (!force && typeof window.gtag !== 'function') return;
   var stored = null;
   try { stored = localStorage.getItem('layerbit-cookie-consent'); } catch (e) { return; }
   if (!force && (stored === 'accepted' || stored === 'rejected')) return;
