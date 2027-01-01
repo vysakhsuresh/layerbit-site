@@ -58,7 +58,7 @@
       "publisher": {
         "@id": "https://layerbit.co.in/#organization"
       },
-      "dateModified": "2026-10-07",
+      "dateModified": "2027-01-01",
       "inLanguage": "en"
     },
     {
@@ -84,7 +84,7 @@
   </script>
 
 
-  <script src="js/vendor/lucide.min.js?v=978da2bf0f" async></script>
+  <script src="js/vendor/lucide.min.js?v=6e308ba533" async></script>
 
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48" />
@@ -92,7 +92,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="alternate" type="application/atom+xml" title="Layerbit developer guides" href="https://layerbit.co.in/feed.xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/base.css?v=d2ade5bef4" />
+  <link rel="stylesheet" href="css/base.css?v=db9e1ae689" />
 
   <style>
 
@@ -346,7 +346,7 @@
   </div>
 
   <div class="content-panel">
-    <p><strong>Last updated: 7 October 2026.</strong> This policy covers the LayerLink Android app (package <code>com.layerbit.layerlink</code>) specifically — what it captures, what it sends anywhere, and what it doesn't. It is separate from the general <a href="/privacy.html">Layerbit website privacy policy</a>, which covers this website's own advertising, analytics and cookies; none of that applies to the app, since the app contains no advertising SDK, no analytics SDK, and sets no cookies.</p>
+    <p><strong>Last updated: 1 January 2027.</strong> This policy covers the LayerLink Android app (package <code>com.layerbit.layerlink</code>) specifically — what it captures, what it sends anywhere, and what it doesn't. It is separate from the general <a href="/privacy.html">Layerbit website privacy policy</a>, which covers this website's own advertising, analytics and cookies; none of that applies to the app, since the app contains no advertising SDK, no analytics SDK, and sets no cookies.</p>
 
     <h2><i data-lucide="monitor-smartphone"></i> What LayerLink does</h2>
     <p>LayerLink lets you broadcast your Android device's screen to a viewer's web browser in real time, over a direct peer-to-peer connection. You start a broadcast, LayerLink generates a session link, and whoever opens that link in a browser sees your screen live. There is no account, no sign-up, and no login anywhere in the app.</p>
@@ -354,6 +354,10 @@
     <h2><i data-lucide="scan"></i> Screen capture</h2>
     <p>LayerLink uses Android's <code>MediaProjection</code> API to capture your device's screen, running inside a foreground service (permission <code>FOREGROUND_SERVICE_MEDIA_PROJECTION</code>) with a persistent notification for as long as a broadcast is live — this is what keeps the capture running and visible to you even while you're using another app. Android shows its own system permission dialog every time before capture can start, naming exactly what you're about to share, and requires this to be a foreground service specifically so the capture cannot continue silently once you leave the app.</p>
     <p><strong>The captured video frames are never uploaded to or stored on a Layerbit server.</strong> We do not record your broadcasts. We have no ability to view, retain, or replay a session after it ends, because we never receive the video in the first place — it is encrypted in transit using WebRTC's mandatory DTLS-SRTP the entire way, regardless of which path below it takes.</p>
+
+    <h2><i data-lucide="volume-2"></i> Sound, only if you turn it on</h2>
+    <p>From version 1.2, on Android 10 and later, a <strong>Share sound</strong> switch lets your viewer hear what your phone is playing: videos, games and music. It is off until you turn it on. Android files this kind of capture under its audio recording permission (<code>RECORD_AUDIO</code>), so it asks for that permission the first time.</p>
+    <p><strong>Your microphone is never sent to your viewer.</strong> As each connection starts, the app's video-calling library opens the microphone for an instant; LayerLink replaces it with the phone's playback sound before anything is read from it. If that replacement fails, your viewer hears silence. Apps that forbid sound capture, and phone calls, are not included. Shared sound takes the same encrypted path as the video and is not recorded or stored by us.</p>
 
     <h2><i data-lucide="cloud-cog"></i> Signaling, and the two paths your video can take</h2>
     <p>Two devices that have never met can't establish a connection without some third party introducing them. LayerLink uses Google Firebase Realtime Database for exactly that introduction, and nothing else:</p>
@@ -373,9 +377,10 @@
     <ul>
       <li>No advertising SDK of any kind, and no ads shown anywhere in the app.</li>
       <li>No analytics or crash-reporting SDK. We don't know how often you open the app, how long a session runs, or what device you're using, because nothing in the app reports that anywhere.</li>
+      <li>Ratings go through Google Play. After a broadcast, the app may ask Google Play to show its own rating sheet. Anything you enter there goes to Google Play under your Google account, not through us.</li>
       <li>No account system, no login, no password, and nothing to reset if forgotten — there's simply nothing stored server-side tied to you.</li>
-      <li>No access to your contacts, photos, files, location, microphone, or camera. LayerLink requests exactly two things beyond normal app permissions: the screen-capture permission described above, and "display over other apps," used only to show the floating Stop control while a broadcast is live so you can end a session without reopening the app.</li>
-      <li>No data sold, rented, or shared with any third party for advertising or any other purpose. Firebase and, when a direct connection isn't possible, the TURN relay — both described above — are the only infrastructure the app talks to, and neither receives anything beyond what's described there.</li>
+      <li>No access to your contacts, photos, files, location, or camera, and no use of your microphone beyond the instant described under Sound above. Besides notifications, LayerLink can ask for three things: the screen-capture permission described above; the audio permission, only if you turn on Share sound; and "display over other apps," optional, used only to show the floating Stop control while a broadcast is live so you can end a session without reopening the app.</li>
+      <li>No data sold, rented, or shared with any third party for advertising or any other purpose. Firebase and, when a direct connection isn't possible, the TURN relay — both described above — are the only infrastructure a broadcast uses, and neither receives anything beyond what's described there.</li>
     </ul>
 
     <h2><i data-lucide="scale"></i> Your rights over your data</h2>
@@ -497,10 +502,10 @@
       </div>
     </div>
   </footer>
-  <script src="js/kernel.js?v=eb69348d32"></script>
+  <script src="js/kernel.js?v=21866e79bd"></script>
 
-  <script src="js/shared.js?v=e2441a1728"></script>
+  <script src="js/shared.js?v=5acd50b56f"></script>
 
-  <script src="main.js?v=8db3ffd433"></script>
+  <script src="main.js?v=fbf2993c89"></script>
 </body>
 </html>

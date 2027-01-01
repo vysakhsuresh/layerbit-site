@@ -202,7 +202,9 @@ def build_page(slug_file):
         VIEWPORT=data["viewport"],
         DESCRIPTION=data["description"],
         TITLE=data["title"],
-        ANALYTICS_TAG=ANALYTICS_TAG,
+        # "analytics": false drops the Google tag (and with it the cookie banner) from
+        # pages whose address is private, such as a LayerLink link with its session code.
+        ANALYTICS_TAG=ANALYTICS_TAG if data.get("analytics", True) else "",
         CANONICAL_TAG=canonical_tag,
         ROBOTS_TAG=robots_tag,
         OG_URL=og_url,

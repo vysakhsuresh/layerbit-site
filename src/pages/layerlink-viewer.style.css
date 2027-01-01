@@ -78,6 +78,21 @@
     .seo-content-block p, .seo-content-block li { opacity: 0.8; line-height: 1.6; margin-bottom: 10px; }
     .seo-content-block ul { margin-left: 20px; margin-bottom: 15px; }
 
+    /* Opened from a session link: the shared screen is the whole page. */
+    .watching .docs-container, .watching footer, .watching .fab, .watching .intro { display: none !important; }
+    .watching .top-bar { padding: 10px 16px; }
+    .watching .theater-mode { flex: none; height: calc(100vh - 58px); height: calc(100dvh - 58px); min-height: 0; padding: 16px; border-bottom: 0; }
+    .watching video, .watching .draw-canvas { max-height: none; }
+    .theater-mode:fullscreen { height: 100vh; padding: 0; }
+    .live-tools { display: flex; align-items: center; gap: 8px; }
+    .live-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--card-border); background: rgba(255,255,255,0.06); color: #fff; font: inherit; font-size: 0.9em; font-weight: 600; cursor: pointer; }
+    .live-btn:hover { background: rgba(255,255,255,0.12); }
+    .live-btn:focus-visible { outline: 2px solid var(--accent-main); outline-offset: 2px; }
+    .live-btn[hidden] { display: none; }
+    .live-btn svg.lucide { width: 18px; height: 18px; }
+    #btnLiveSound { background: var(--accent-main); border-color: var(--accent-main); color: #0b1120; }
+    @media (max-width: 480px) { #btnFullscreen span { display: none; } #btnFullscreen { padding: 0 10px; } }
+
     @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
     /* SEO/Docs Section Additions */
