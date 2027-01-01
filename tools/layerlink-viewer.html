@@ -7,19 +7,6 @@
   <title>LayerLink Viewer: Watch a Shared Screen in Your Browser</title>
   <meta name="google-adsense-account" content="ca-pub-6072772587431629" />
   <link rel="preload" href="../fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500, region: ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH"]});
-    gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted'});
-    try { var lbc = localStorage.getItem('layerbit-cookie-consent'); if (!lbc && navigator.globalPrivacyControl === true) lbc = 'rejected'; if (lbc === 'accepted' || lbc === 'rejected') { var v = lbc === 'accepted' ? 'granted' : 'denied'; gtag('consent', 'update', {ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v}); } } catch (e) {}
-  </script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ERX8MNPPP5"></script>
-  <script>
-    gtag('js', new Date());
-    gtag('config', 'G-ERX8MNPPP5');
-  </script>
   <link rel="canonical" href="https://layerbit.co.in/tools/layerlink-viewer.html" />
   <meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta property="og:type" content="website" />
@@ -136,7 +123,6 @@
 }
   </script>
 
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6072772587431629" crossorigin="anonymous"></script>
 
   <script src="../js/vendor/lucide.min.js?v=978da2bf0f" async></script>
 
@@ -231,6 +217,22 @@
     .seo-content-block p, .seo-content-block li { opacity: 0.8; line-height: 1.6; margin-bottom: 10px; }
     .seo-content-block ul { margin-left: 20px; margin-bottom: 15px; }
 
+    /* Opened from a session link: the shared screen is the whole page. */
+    .watching .docs-container, .watching footer, .watching .fab, .watching .intro { display: none !important; }
+    .watching .top-bar { padding: 10px 16px; }
+    .watching .theater-mode { flex: none; height: calc(100vh - 58px); height: calc(100dvh - 58px); min-height: 0; padding: 16px; border-bottom: 0; }
+    .watching video, .watching .draw-canvas { max-height: none; }
+    .theater-mode:fullscreen { height: 100vh; padding: 0; }
+    .live-tools { display: flex; align-items: center; gap: 8px; }
+    .live-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--card-border); background: rgba(255,255,255,0.06); color: #fff; font: inherit; font-size: 0.9em; font-weight: 600; cursor: pointer; }
+    .live-btn:hover { background: rgba(255,255,255,0.12); }
+    .live-btn:focus-visible { outline: 2px solid var(--accent-main); outline-offset: 2px; }
+    .live-btn[hidden] { display: none; }
+    .live-btn svg.lucide { width: 18px; height: 18px; }
+    #btnLiveSound { background: var(--accent-main); border-color: var(--accent-main); color: #0b1120; }
+    .live-btn, .status-indicator { white-space: nowrap; }
+    @media (max-width: 480px) { .watching .top-bar { padding: 10px 12px; gap: 8px; } .watching .brand { font-size: 1.05em; } .live-tools { gap: 6px; } .live-btn { padding: 0 12px; font-size: 0.82em; } #btnFullscreen span { display: none; } #btnFullscreen { padding: 0 10px; } }
+
     @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
     /* SEO/Docs Section Additions */
@@ -300,7 +302,8 @@
   </style>
 </head>
 <body>
-<div class="top-bar">
+<script>if (new URLSearchParams(location.search).get('session')) document.body.classList.add('watching');</script>
+  <div class="top-bar">
     <a href="../" class="brand">
       <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
         <polygon points="32,20 54,28 32,36 10,28" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round"/>
@@ -309,15 +312,19 @@
       </svg>
       LayerLink
     </a>
-    <div id="statusUI" class="status-indicator ready">
-      <i data-lucide="info"></i> Ready
+    <div class="live-tools">
+      <button type="button" class="live-btn" id="btnLiveSound" onclick="toggleLiveSound()" hidden><span id="liveSoundLabel">Turn sound on</span></button>
+      <button type="button" class="live-btn" id="btnFullscreen" onclick="toggleFullscreen()" aria-label="Full screen" hidden><i data-lucide="maximize"></i> <span>Full screen</span></button>
+      <div id="statusUI" class="status-indicator ready">
+        <i data-lucide="info"></i> Ready
+      </div>
     </div>
   </div>
 
   <main id="main" class="page-main">
   <div class="theater-mode">
     <div id="overlayMsg" class="overlay-message">
-      <div class="seo-content-block">
+      <div class="seo-content-block intro">
         <h1>LayerLink Viewer</h1>
         <p>This page shows a screen someone is sharing with you through LayerLink. It connects your browser directly to theirs over an encrypted peer-to-peer WebRTC connection, so there is nothing to install and no account to create.</p>
 
@@ -492,6 +499,7 @@
     <div class="info-panel">
       <h2><i data-lucide="git-merge"></i> Deployment Changelog</h2>
       <ul class="changelog-list">
+        <li><span class="changelog-tag">v2.1.0</span> Opening a session link now shows only the shared screen, as large as the window allows, with a full-screen button and sound when the LayerLink app shares it. This page no longer loads ads or analytics.</li>
         <li><span class="changelog-tag">v2.0.0</span> Joins multi-viewer broadcasts from the web sharer: name and optional room password before joining, a waiting screen while the broadcaster decides, sound when the broadcaster shares audio, chat, files both ways, drawing over the video and recording to your own device. Links from the LayerLink Android app keep using the original connection. The Firebase library is now served from this site rather than a CDN.</li>
         <li><span class="changelog-tag">v1.3.0</span> Deployed enterprise documentation architecture and UI state simulation tools for the viewer terminal.</li>
         <li><span class="changelog-tag">v1.2.0</span> Added automatic fallback handling for browser autoplay policies to ensure the stream plays even if muted by the client OS.</li>
@@ -608,7 +616,7 @@
     </svg>
   </a>
 
-  <script src="../js/shared.js?v=e2441a1728"></script>
+  <script src="../js/shared.js?v=d41b2729f2"></script>
   <script src="../js/engines/layerlink.js?v=2672b43672"></script>
 
 
@@ -659,14 +667,36 @@
     // for a fresh one (see the rejoin request below).
     const TRY_AGAIN_BUTTON = `<button type="button" class="sample-btn" onclick="location.reload()" style="margin-top: 18px; border-color: var(--accent-main); color: var(--accent-main);">Try again</button>`;
 
+    // Sound and full screen for a broadcast from the app. Browsers only let sound start from a
+    // tap, so the stream begins muted and this button offers it when there is any.
+    function updateLiveTools(live) {
+      const stream = videoElement.srcObject;
+      const app = !document.getElementById('collabPanel') || document.getElementById('collabPanel').hidden;
+      document.getElementById('btnLiveSound').hidden = !(live && app && stream && stream.getAudioTracks().length);
+      document.getElementById('liveSoundLabel').textContent = videoElement.muted ? 'Turn sound on' : 'Mute';
+      document.getElementById('btnFullscreen').hidden = !live;
+    }
+    function toggleLiveSound() {
+      videoElement.muted = !videoElement.muted;
+      videoElement.play().catch(() => {});
+      updateLiveTools(true);
+    }
+    function toggleFullscreen() {
+      const box = document.querySelector('.theater-mode');
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
+      else if (videoElement.webkitEnterFullscreen) videoElement.webkitEnterFullscreen(); // iPhone
+    }
+
     function setStatus(state) {
+      updateLiveTools(state === 'live');
       if (state === 'searching') {
         statusUI.className = 'status-indicator';
-        statusUI.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Initializing...`;
+        statusUI.innerHTML = `<i data-lucide="loader" class="animate-spin"></i> Waiting`;
         overlayMsg.innerHTML = `
           <i data-lucide="satellite-dish" style="width: 48px; height: 48px; color: var(--accent-main); animation: pulse 2s infinite;"></i>
-          <h2 style="font-weight: 600; font-size: 1.5em; margin-top: 15px;">Searching for Host Signal</h2>
-          <p style="opacity: 0.7; margin-top: 10px;">Waiting for the broadcaster to start the stream...</p>
+          <h2 style="font-weight: 600; font-size: 1.5em; margin-top: 15px;">Waiting for the broadcast</h2>
+          <p style="opacity: 0.7; margin-top: 10px;">It starts here as soon as they are sharing.</p>
           <p id="reconnectCountdown" style="opacity: 0.55; margin-top: 14px; font-size: 0.85em;"></p>
         `;
         overlayMsg.style.display = 'flex';
@@ -699,6 +729,7 @@
           <i data-lucide="monitor-off" style="width: 48px; height: 48px; color: var(--accent-main);"></i>
           <h2 style="font-weight: 600; font-size: 1.5em; margin-top: 15px;">This broadcast has ended</h2>
           <p style="opacity: 0.7; margin-top: 10px; max-width: 34ch;">A LayerLink link only works while the broadcaster is sharing. Ask them to start a new broadcast and send you the new link.</p>
+          <p style="opacity: 0.7; margin-top: 18px;">Want to show someone your phone? <a href="https://play.google.com/store/apps/details?id=com.layerbit.layerlink" style="color: var(--accent-main);">Get LayerLink for Android</a></p>
         `;
       } else if (state === 'busy') {
         // Asked for a fresh connection and none came: someone is already watching (the app
@@ -715,7 +746,7 @@
         `;
       } else if (state === 'error') {
         statusUI.className = 'status-indicator error';
-        statusUI.innerHTML = `<i data-lucide="alert-triangle"></i> Signal Lost`;
+        statusUI.innerHTML = `<i data-lucide="alert-triangle"></i> Disconnected`;
         overlayMsg.style.display = 'flex';
         videoElement.style.display = 'none';
         // reconnectMode tells us which failure this actually was: 'blip' means the stream was
@@ -1196,7 +1227,7 @@
         updateSound();
       });
       viewer.on('state', st => {
-        if (st === 'connected') { clearReconnectCountdown(); multiLive = true; setStatus('live'); collabPanel.hidden = false; safeCreateIcons(); board.redraw(); }
+        if (st === 'connected') { clearReconnectCountdown(); multiLive = true; setStatus('live'); collabPanel.hidden = false; updateLiveTools(true); safeCreateIcons(); board.redraw(); }
         else if (st === 'disconnected') { if (multiLive) startReconnectCountdown('blip'); }
         else if (st === 'failed') { clearReconnectCountdown(); connectionFailed = true; reconnectMode = multiLive ? 'blip' : 'connecting'; setStatus('error'); }
       });

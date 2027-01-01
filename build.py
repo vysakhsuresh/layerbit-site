@@ -202,7 +202,9 @@ def build_page(slug_file):
         VIEWPORT=data["viewport"],
         DESCRIPTION=data["description"],
         TITLE=data["title"],
-        ANALYTICS_TAG=ANALYTICS_TAG,
+        # "analytics": false drops the Google tag (and with it the cookie banner) from
+        # pages whose address is private, such as a LayerLink link with its session code.
+        ANALYTICS_TAG=ANALYTICS_TAG if data.get("analytics", True) else "",
         CANONICAL_TAG=canonical_tag,
         ROBOTS_TAG=robots_tag,
         OG_URL=og_url,
@@ -329,7 +331,8 @@ def sw_source(pages):
             if os.path.exists(p):
                 urls.add(p)
     urls.update(sorted(glob.glob("js/vendor/wasm/*.wasm")) + sorted(glob.glob("js/vendor/xmllint/*.mjs")) + sorted(glob.glob("js/vendor/xmllint/*.wasm")) + sorted(glob.glob("js/vendor/schemas/*.json")) + sorted(glob.glob("js/vendor/katex/*")) + sorted(glob.glob("js/vendor/gst/*.json")) + sorted(glob.glob("js/vendor/onig/*.wasm")) + sorted(glob.glob("js/vendor/katex/fonts/*.woff2")) + sorted(glob.glob("fonts/*.woff2")))
-    urls = sorted(u.replace(os.sep, "/") for u in urls)
+    # Deduplicated after the separators are unified: on Windows glob and normpath disagree on them.
+    urls = sorted({u.replace(os.sep, "/") for u in urls})
     version = "lb-" + hashlib.sha256(json.dumps(urls).encode()).hexdigest()[:10]
     block = "/* BUILD:PRECACHE:BEGIN */\nvar VERSION = '%s';\nvar PRECACHE = %s;\n/* BUILD:PRECACHE:END */" % (version, json.dumps(urls, indent=0).replace("\n", ""))
     with open("sw.js", encoding="utf-8") as f:
